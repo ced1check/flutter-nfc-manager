@@ -107,7 +107,13 @@ class NfcManagerPlugin: FlutterPlugin, MethodCallHandler, ActivityAware {
       adapter.enableReaderMode(activity, {
         val handle = UUID.randomUUID().toString()
         tags[handle] = it
-        activity.runOnUiThread { channel.invokeMethod("onDiscovered", getTagMap(it).toMutableMap().apply { put("handle", handle) }) }
+        activity.runOnUiThread {
+          try {
+            val map = getTagMap(it)
+            // send event to Flutter side
+            channel.invokeMethod("onDiscovered", map.toMutableMap().apply { put("handle", handle) })
+          } catch (e: Exception) { /* no op */ }
+        }
       }, getFlags(call.argument<List<String>>("pollingOptions")!!), null)
       result.success(null)
     }
